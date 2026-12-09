@@ -941,9 +941,9 @@
     const g = {S: [], D: [], SD: []};
     for(let n = 1; n <= 17; n++){
       const i = colleagueIndex(day.index, n), t = PLANNING_CYCLE[i].type;
-      if(g[t]) g[t].push({n, i});
+      if(g[t]) g[t].push({n, i, r: parseInt(PLANNING_CYCLE[i].label.replace(/\D/g, ''), 10)});
     }
-    ['S','D','SD'].forEach(t => { g[t] = g[t].sort((a, b) => a.i - b.i).map(x => x.n); });
+    ['S','D','SD'].forEach(t => { g[t] = g[t].sort((a, b) => a.r - b.r).map(x => x.n); });
     return g;
   }
   function posteClassOf(n){
@@ -974,6 +974,7 @@
     }
   });
 
+  const POST_WINTER_START = new Date(2027, 0, 4, 8, 0, 0, 0);
   function planningDayAt(date, anchor){
     const d = new Date(date);
     const sameDay8 = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8, 0, 0, 0);
@@ -982,6 +983,8 @@
       : sameDay8;
     let idx = Math.round((periodStart.getTime() - anchor.getTime()) / (24*60*60*1000)) % PLANNING_CYCLE.length;
     if(idx < 0) idx += PLANNING_CYCLE.length;
+    // après le planning d'hiver (reprise le 04/01/2027 à 8h), le cycle repart avec le SD10 le 08/01/2027 : décalage de 3 jours
+    if(periodStart.getTime() >= POST_WINTER_START.getTime()) idx = (idx + 3) % PLANNING_CYCLE.length;
     return {index:idx, item:PLANNING_CYCLE[idx], start:periodStart};
   }
   function formatPlanningDate(d){
@@ -1955,6 +1958,10 @@
     const m = trips.find(tr => { const d = (tr.a - t) / 60000; return d >= w[0] && d <= w[1]; });
     return m ? m.id : null;
   }
+  function lamopeHasMe(o){
+    const me = String(effectiveNum());
+    return ['equipeTerre','vedette','equipeTerreDepart','vedetteDepart','equipeTerreArrivee','vedetteArrivee','numeros'].some(f => Array.isArray(o[f]) && o[f].map(String).includes(me));
+  }
   function lamopeSuggestion(dep, ret, trip){
     const start = trip ? serviceStartForOp(trip) : getServiceStart();
     if(!start) return null;
@@ -1967,6 +1974,7 @@
     const hits = [];
     operations.forEach(o => {
       if(o.categorieKey === 'lamope' || o.deferred) return;
+      if(!lamopeHasMe(o)) return;
       const st = serviceStartForOp(o); if(!st) return;
       const info = lamopeOpInfo(o); if(!info) return;
       const t = operationDateTime(info.t, st); if(!t) return;
@@ -1976,8 +1984,8 @@
     const names = [];
     hits.forEach(x => {
       const o = x.o;
-      const list = o.categorieKey === 'mouvement' ? [o.quaiDepart, o.quaiArrivee] : [o.categorieKey === 'corvee' ? o.typeCorvee : o.quai];
-      list.filter(Boolean).forEach(nm => { if(names[names.length-1] !== nm) names.push(nm); });
+      const nm = o.categorieKey === 'mouvement' ? [o.quaiDepart, o.quaiArrivee].filter(Boolean).join(' - ') : (o.categorieKey === 'corvee' ? o.typeCorvee : o.quai);
+      if(nm && names[names.length-1] !== nm) names.push(nm);
     });
     return names.length ? {names, hits} : null;
   }
@@ -1991,7 +1999,7 @@
     if(!sug){ el.innerHTML = ''; return; }
     const joined = sug.names.join(' / ');
     if($('lamopeLieux').value.trim() === joined){ el.innerHTML = ''; return; }
-    const lbl = o => o.categorieKey === 'mouvement' ? `${o.quaiDepart} → ${o.quaiArrivee}` : (o.categorieKey === 'corvee' ? o.typeCorvee : o.quai);
+    const lbl = o => o.categorieKey === 'mouvement' ? `${o.quaiDepart} - ${o.quaiArrivee}` : (o.categorieKey === 'corvee' ? o.typeCorvee : o.quai);
     el.innerHTML = `<div class="lamope-suggest">
       <div class="lamope-suggest-title">Pour ce trajet${ret ? ` (${dep} → ${ret})` : ` (parti à ${dep})`}, tu as noté :</div>
       <div>${sug.hits.map(x => `<span class="lamope-suggest-chip"><b>${esc(lbl(x.o))}</b> · ${x.info.tag}${x.info.t}</span>`).join('')}</div>
@@ -4412,10 +4420,16 @@
 
   // -- démarrage : choix du planning (isolation totale des données par num\u00e9ro) --
   // ======== version, accueil d'un nouveau collègue, aide ========
-  const APP_VERSION = '3.14';
-  const APP_DATE = '28/11/2026';
+  const APP_VERSION = '3.15';
+  const APP_DATE = '09/12/2026';
   // Quoi de neuf : une entrée par version, la plus récente en premier
   const WHATS_NEW = [
+    {v:'3.15', d:'09/12/2026', items:[
+        'Correction du planning : après le planning d\'hiver, le cycle reprend avec le SD10 le 8 janvier 2027 (repos du 4 au 7 janvier)',
+        'Heure Lamope : elle ne propose plus que les opérations sur lesquelles ton numéro figure',
+        'Heure Lamope : un mouvement s\'écrit avec un tiret (Soufflet - P15) et les opérations sont séparées par une barre oblique (Soufflet / P15 / Dieppe)',
+        'Équipage : les super dispo sont rangés dans l\'ordre SD9, SD10, SD11'
+    ]},
     {v:'3.14', d:'28/11/2026', items:[
         'Deux nouvelles cases comme l\'AP : AR (amarrage renforcé) et AL (amarrage long), dans les arrivées, les départs et les mouvements. Elles sont facultatives et s\'affichent à droite de la carte, à côté de l\'AP'
     ]},
