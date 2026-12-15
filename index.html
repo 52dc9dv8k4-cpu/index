@@ -84,6 +84,14 @@
   .quai-suggestion:first-child{border-top:none;}
   .quai-suggestion-label + .quai-suggestion{border-top:none;}
   .quai-suggestion:active{background:var(--chip-bg);}
+  .quai-suggestion small{color:var(--muted);font-size:12px;margin-left:6px;}
+  .navire-info{display:none;font-size:12px;color:var(--muted);margin-top:5px;}
+  body.navires-off .navire-field{display:none;}
+  .sh-search{padding:8px 14px;}
+  .sh-search input{width:100%;}
+  .nav-name{font-size:20px;font-weight:800;color:var(--navy-ink);}
+  .nav-hist{align-items:flex-start;}
+  .nav-hist .sh-sub{margin-top:3px;}
 
   .checkbox-row{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--navy-ink);margin-bottom:10px;}
   .checkbox-row input[type="checkbox"]{width:18px;height:18px;flex-shrink:0;}
@@ -540,6 +548,12 @@
         <input type="text" id="arriveeQuai" placeholder="Tape ou choisis un quai" autocomplete="off">
         <div class="quai-suggestions" id="arriveeQuaiSuggestions"></div>
       </div>
+      <div class="field navire-field" id="arriveeNavireField">
+        <label>Navire</label>
+        <input type="text" id="arriveeNavire" placeholder="Optionnel · tape le nom du navire" autocomplete="off">
+        <div class="quai-suggestions" id="arriveeNavireSuggestions"></div>
+        <div class="navire-info" id="arriveeNavireInfo"></div>
+      </div>
       <div class="field"><label>Heure pilote à bord</label><div class="row-inline"><input type="text" inputmode="numeric" class="time-text" data-target="arriveeHeurePilote" placeholder="hhmm" maxlength="5" autocomplete="off"></div><input type="hidden" id="arriveeHeurePilote"></div>
       <div class="field" id="arriveeCaudebecField"><label>Heure passage Caudebec</label><div class="row-inline"><input type="text" inputmode="numeric" class="time-text" data-target="arriveeHeureCaudebec" placeholder="hhmm" maxlength="5" autocomplete="off"></div><input type="hidden" id="arriveeHeureCaudebec"></div>
       <div class="field" id="arriveeBouilleField"><label>Heure passage La Bouille</label><div class="row-inline"><input type="text" inputmode="numeric" class="time-text" data-target="arriveeHeureBouille" placeholder="hhmm" maxlength="5" autocomplete="off"></div><input type="hidden" id="arriveeHeureBouille"></div>
@@ -574,6 +588,12 @@
         <label>Quai</label>
         <input type="text" id="departQuai" placeholder="Tape ou choisis un quai" autocomplete="off">
         <div class="quai-suggestions" id="departQuaiSuggestions"></div>
+      </div>
+      <div class="field navire-field" id="departNavireField">
+        <label>Navire</label>
+        <input type="text" id="departNavire" placeholder="Optionnel · tape le nom du navire" autocomplete="off">
+        <div class="quai-suggestions" id="departNavireSuggestions"></div>
+        <div class="navire-info" id="departNavireInfo"></div>
       </div>
       <div class="field"><label>Heure d'opération</label><div class="row-inline"><input type="text" inputmode="numeric" class="time-text" data-target="departHeure" placeholder="hhmm" maxlength="5" autocomplete="off"></div><input type="hidden" id="departHeure"></div>
       <div class="field">
@@ -610,6 +630,12 @@
         <label>Quai d'arrivée</label>
         <input type="text" id="mouvementQuaiArrivee" placeholder="Tape ou choisis un quai" autocomplete="off">
         <div class="quai-suggestions" id="mouvementQuaiArriveeSuggestions"></div>
+      </div>
+      <div class="field navire-field" id="mouvementNavireField">
+        <label>Navire</label>
+        <input type="text" id="mouvementNavire" placeholder="Optionnel · tape le nom du navire" autocomplete="off">
+        <div class="quai-suggestions" id="mouvementNavireSuggestions"></div>
+        <div class="navire-info" id="mouvementNavireInfo"></div>
       </div>
       <div class="field"><label>Heure d'opération</label><div class="row-inline"><input type="text" inputmode="numeric" class="time-text" data-target="mouvementHeure" placeholder="hhmm" maxlength="5" autocomplete="off"></div><input type="hidden" id="mouvementHeure"></div>
       <div class="field"><label>Évitage</label><select id="mouvementEvitage"><option value="">Aucun</option><option value="Hautot">Hautot</option><option value="Jupiter">Jupiter</option><option value="BRQ">BRQ</option></select></div>
@@ -1683,12 +1709,14 @@
       setTimeSelectValue('arriveeHeurePilote',''); setTimeSelectValue('arriveeHeureCaudebec',''); setTimeSelectValue('arriveeHeureBouille',''); setTimeSelectValue('arriveeHeureLamaneur','');
       resetChip('arriveeVedette'); resetChip('arriveeEquipe');
       $('arriveeApCheck').checked=false; $('arriveeApField').style.display='none'; $('arriveeApValue').selectedIndex=0;
+      $('arriveeNavire').value=''; navireInfoRefresh('arrivee');
       $('arriveeRemarque').value=''; $('arriveeAr').checked=false; $('arriveeAl').checked=false; $('arriveeEvitage').selectedIndex=0;
     } else if(key === 'depart'){
       $('departQuai').value = '';
       setTimeSelectValue('departHeure','');
       resetChip('departVedette'); resetChip('departEquipe');
       $('departApCheck').checked=false; $('departApField').style.display='none'; $('departApValue').selectedIndex=0;
+      $('departNavire').value=''; navireInfoRefresh('depart');
       $('departRemarque').value=''; $('departAr').checked=false; $('departAl').checked=false;
     } else if(key === 'mouvement'){
       $('mouvementQuaiDepart').value = ''; $('mouvementQuaiArrivee').value = '';
@@ -1697,6 +1725,7 @@
       resetChip('mouvementVedetteArrivee'); resetChip('mouvementEquipeArrivee');
       $('mouvementApCheck').checked=false; $('mouvementApField').style.display='none';
       $('mouvementApRetirer').selectedIndex=0; $('mouvementApRemettre').selectedIndex=0;
+      $('mouvementNavire').value=''; navireInfoRefresh('mouvement');
       $('mouvementRemarque').value=''; $('mouvementAr').checked=false; $('mouvementAl').checked=false; $('mouvementEvitage').selectedIndex=0;
     } else if(key === 'corvee'){
       $('corveeType').selectedIndex = 0;
@@ -1782,6 +1811,7 @@
       if(!depart){ status.textContent = "Renseigne au moins l'heure de départ."; return; }
       status.textContent = '';
       const existing = editingLamopeId ? operations.find(o => o.id === editingLamopeId) : null;
+      let savedTrip = existing;
       if(existing){
         existing.heureDepart = depart;
         existing.heureRetour = retour;
@@ -1797,7 +1827,9 @@
         };
         if(retour) trip.declared = false;
         operations.unshift(trip);
+        savedTrip = trip;
       }
+      try{ lamopeStatsSync(savedTrip); }catch(err){}
       persistOperations();
       resetLamopeForm();
       renderLamopeList();
@@ -2136,6 +2168,7 @@
       entry.apEnabled = $('arriveeApCheck').checked;
       entry.apValue = entry.apEnabled ? $('arriveeApValue').value : null;
       entry.remarque = $('arriveeRemarque').value.trim();
+      naviresRead(entry, 'arrivee', prevOp);
       entry.ar = $('arriveeAr').checked; entry.al = $('arriveeAl').checked;
       entry.evitage = $('arriveeEvitage').value;
     } else if(activeCategoryKey === 'depart'){
@@ -2148,6 +2181,7 @@
       entry.apEnabled = $('departApCheck').checked;
       entry.apValue = entry.apEnabled ? $('departApValue').value : null;
       entry.remarque = $('departRemarque').value.trim();
+      naviresRead(entry, 'depart', prevOp);
       entry.ar = $('departAr').checked; entry.al = $('departAl').checked;
     } else if(activeCategoryKey === 'mouvement'){
       const qd = quaiValueOf($('mouvementQuaiDepart'), secteur);
@@ -2163,6 +2197,7 @@
       entry.apRetirer = entry.apEnabled ? $('mouvementApRetirer').value : null;
       entry.apRemettre = entry.apEnabled ? $('mouvementApRemettre').value : null;
       entry.remarque = $('mouvementRemarque').value.trim();
+      naviresRead(entry, 'mouvement', prevOp);
       entry.ar = $('mouvementAr').checked; entry.al = $('mouvementAl').checked;
       entry.evitage = $('mouvementEvitage').value;
     } else if(activeCategoryKey === 'corvee'){
@@ -2184,6 +2219,7 @@
     clearDraft();
     recordTransit(entry);
     recordApHabit(entry);
+    try{ naviresLink(entry); }catch(err){ console.error('naviresLink', err); }
     if(editingId){
       const idx = operations.findIndex(o => o.id === editingId);
       if(idx > -1) operations[idx] = entry; else operations.unshift(entry);
@@ -2276,7 +2312,7 @@
       $('arriveeApCheck').checked = !!o.apEnabled;
       $('arriveeApField').style.display = o.apEnabled ? '' : 'none';
       if(o.apEnabled) $('arriveeApValue').value = o.apValue;
-      $('arriveeRemarque').value = o.remarque || ''; $('arriveeAr').checked = !!o.ar; $('arriveeAl').checked = !!o.al; $('arriveeEvitage').value = o.evitage || '';
+      $('arriveeNavire').value = o.navire || ''; navireInfoRefresh('arrivee'); $('arriveeRemarque').value = o.remarque || ''; $('arriveeAr').checked = !!o.ar; $('arriveeAl').checked = !!o.al; $('arriveeEvitage').value = o.evitage || '';
     } else if(o.categorieKey === 'depart'){
       setQuaiValueIfPresent($('departQuai'), o.quai, secteur);
       setTimeSelectValue('departHeure', o.heureOperation || '');
@@ -2285,7 +2321,7 @@
       $('departApCheck').checked = !!o.apEnabled;
       $('departApField').style.display = o.apEnabled ? '' : 'none';
       if(o.apEnabled) $('departApValue').value = o.apValue;
-      $('departRemarque').value = o.remarque || ''; $('departAr').checked = !!o.ar; $('departAl').checked = !!o.al;
+      $('departNavire').value = o.navire || ''; navireInfoRefresh('depart'); $('departRemarque').value = o.remarque || ''; $('departAr').checked = !!o.ar; $('departAl').checked = !!o.al;
     } else if(o.categorieKey === 'mouvement'){
       setQuaiValueIfPresent($('mouvementQuaiDepart'), o.quaiDepart, secteur);
       setQuaiValueIfPresent($('mouvementQuaiArrivee'), o.quaiArrivee, secteur);
@@ -2297,7 +2333,7 @@
       $('mouvementApCheck').checked = !!o.apEnabled;
       $('mouvementApField').style.display = o.apEnabled ? '' : 'none';
       if(o.apEnabled){ $('mouvementApRetirer').value = o.apRetirer; $('mouvementApRemettre').value = o.apRemettre; }
-      $('mouvementRemarque').value = o.remarque || ''; $('mouvementAr').checked = !!o.ar; $('mouvementAl').checked = !!o.al; $('mouvementEvitage').value = o.evitage || '';
+      $('mouvementNavire').value = o.navire || ''; navireInfoRefresh('mouvement'); $('mouvementRemarque').value = o.remarque || ''; $('mouvementAr').checked = !!o.ar; $('mouvementAl').checked = !!o.al; $('mouvementEvitage').value = o.evitage || '';
     } else if(o.categorieKey === 'corvee'){
       $('corveeType').value = o.typeCorvee || '';
       setTimeSelectValue('corveeHeure', o.heureOperation || '');
@@ -2357,6 +2393,7 @@
         else if(o.categorieKey === 'depart') apText = `<span class="ap-neg">AP -${o.apValue}</span>`;
       }
     }
+    if(o.navire && naviresEnabled()) mainBits.unshift('<b>' + esc(o.navire) + '</b>');
     if(o.remarque) mainBits.push(o.remarque);
     const arAl = [o.ar ? 'AR' : '', o.al ? 'AL' : ''].filter(Boolean).join(' · ');
     if(arAl) apText = apText ? apText + ' · ' + arAl : arAl;
@@ -2536,6 +2573,7 @@
     if(undoState) clearTimeout(undoState.timer);
     operations.splice(idx, 1);
     pendingAction.delete(id);
+    try{ naviresUnlink(op.id); lamopeStatsRemove(op); }catch(err){}
     persistOperations();
     renderBoard(); renderHistory(); renderLamopeList();
     const fem = (op.categorieKey === 'arrivee' || op.categorieKey === 'corvee');
@@ -2559,6 +2597,7 @@
     if(!undoState) return;
     clearTimeout(undoState.timer);
     operations.splice(Math.min(undoState.idx, operations.length), 0, undoState.op);
+    try{ naviresLink(undoState.op); lamopeStatsSync(undoState.op); }catch(err){}
     persistOperations();
     renderBoard(); renderHistory(); renderLamopeList();
     hideUndo();
@@ -4420,10 +4459,21 @@
 
   // -- démarrage : choix du planning (isolation totale des données par num\u00e9ro) --
   // ======== version, accueil d'un nouveau collègue, aide ========
-  const APP_VERSION = '3.15';
-  const APP_DATE = '09/12/2026';
+  const APP_VERSION = '3.17';
+  const APP_DATE = '15/12/2026';
   // Quoi de neuf : une entrée par version, la plus récente en premier
   const WHATS_NEW = [
+    {v:'3.17', d:'15/12/2026', items:[
+        'Navires : un bouton « Importer des navires » dans Mes navires. Tu choisis un fichier (ou tu colles le texte), l\'appli montre ce qui sera ajouté ou complété, et tu valides',
+        'Les navires déjà connus ne sont jamais écrasés : l\'import ne remplit que les dimensions et la remarque qui manquent'
+    ]},
+    {v:'3.16', d:'15/12/2026', items:[
+        'Mes statistiques : un nouveau bloc Heure Lamope avec le nombre de trajets et le temps passé, ce mois-ci et sur les 4 mois précédents. C\'est séparé des opérations',
+        'Navires : une nouvelle rubrique (Réglages, Mes navires) pour garder une fiche par navire avec son nom, sa longueur, sa largeur et une remarque. Recherche par nom, modification et suppression',
+        'Dans une arrivée, un départ ou un mouvement, un champ Navire (facultatif) : tape le nom, choisis le navire et ses dimensions s\'affichent, sa remarque est recopiée dans la remarque de l\'opération',
+        'Chaque fiche garde l\'historique des opérations du navire avec leurs remarques, et quelques chiffres',
+        'Tu peux activer ou désactiver les Navires dans Réglages. Désactivés, le champ disparaît et tes fiches sont gardées'
+    ]},
     {v:'3.15', d:'09/12/2026', items:[
         'Correction du planning : après le planning d\'hiver, le cycle reprend avec le SD10 le 8 janvier 2027 (repos du 4 au 7 janvier)',
         'Heure Lamope : elle ne propose plus que les opérations sur lesquelles ton numéro figure',
@@ -4780,7 +4830,7 @@
   let lastTideDir = null;
 
   // ======== 3.4 : réglages, paramètres avancés, centre de notifications, administration ========
-  const SETTINGS_DEFAULT = {remind:true, remindMin:30, busy:true, sound:'double', night:'auto', anim:true};
+  const SETTINGS_DEFAULT = {remind:true, remindMin:30, busy:true, sound:'double', night:'auto', anim:true, navires:true};
   const PARAMS_DEFAULT = {step:150, gap:120, busy:4, chain:60, tom:120, undo:5, keep:3, nightStart:21, nightEnd:8, draftH:12, lamArrAvant:30, lamArrApres:120, lamAP:90, lamTrait:90, lamDep:60, lamMarge:30};
   function SET(){ return Object.assign({}, SETTINGS_DEFAULT, (PLAN_CHOICE && lsGet('bateauSettings_' + PLAN_CHOICE)) || {}); }
   function saveSET(s){ lsSet('bateauSettings_' + PLAN_CHOICE, s); }
@@ -4938,7 +4988,9 @@
     return `<div class="sh-sec">MOI</div><div class="sh-grp">
         <button type="button" class="sh-row" data-act="changeNum"><span>Mon numéro</span><span class="sh-val">${PLAN_CHOICE} ›</span></button>
         <div class="sh-row"><span>Heure Lamope</span>${tog('lamope', lamopeEnabled())}</div>
-        <button type="button" class="sh-row" data-act="go" data-p="stats"><span>Mes statistiques</span><span class="sh-val">›</span></button></div>
+        <button type="button" class="sh-row" data-act="go" data-p="stats"><span>Mes statistiques</span><span class="sh-val">›</span></button>
+        <div class="sh-row"><span>Navires</span>${tog('navires', naviresEnabled())}</div>
+        ${naviresEnabled() ? `<button type="button" class="sh-row" data-act="go" data-p="navires"><span>Mes navires</span><span class="sh-val">${getNavires().length} ›</span></button>` : ''}</div>
       <div class="sh-sec">RAPPELS</div><div class="sh-grp">
         <div class="sh-row"><span>Rappel avant une opération</span>${tog('remind', s.remind)}</div>
         <div class="sh-row sh-col"><span>Délai</span>${seg('remindMin', [[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 h']], s.remindMin)}</div>
@@ -5102,6 +5154,7 @@
   const MOIS_COURT = ['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
   function monthLong(m){ const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString('fr-FR', {month:'long', year:'numeric'}); }
   function pageStats(){
+    try{ lamopeStatsBackfill(); }catch(err){}
     const st = lsGet(statsKey()) || {};
     const months = statsMonths();
     const cur = months[months.length - 1], ce = st[cur] || {};
@@ -5114,8 +5167,376 @@
         ${typeRows}${baseRow}</div>
       <div class="sh-sec">5 DERNIERS MOIS</div><div class="sh-grp" style="padding:6px 14px">
         ${months.map((m, i) => `<button type="button" data-act="statsBase" data-m="${m}" style="display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:7px 0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer"><span style="width:44px;font-size:13px;color:var(--muted)">${MOIS_COURT[Number(m.slice(5)) - 1]}</span><span style="flex:1;height:16px;background:var(--border);border-radius:4px;overflow:hidden;display:block"><span style="display:block;width:${Math.round(totals[i] / max * 100)}%;height:100%;background:${i === months.length - 1 ? 'var(--brass)' : '#8FA8A2'}"></span></span><span style="width:28px;text-align:right;font-weight:700">${totals[i]}</span></button>`).join('')}</div>
-      <div class="sh-foot">Arrivées, départs, mouvements et corvées validés avec le +. Les trajets Lamope ne sont pas comptés.<br>Touche un mois pour saisir ses opérations d'avant la 3.12.</div>`;
+      ${lamopeStatsHtml(months, cur)}
+      <div class="sh-foot">Arrivées, départs, mouvements et corvées validés avec le +. Les trajets Heure Lamope sont comptés à part.<br>Touche un mois pour saisir ses opérations d'avant la 3.12.</div>`;
   }
+
+  // ======== Heure Lamope dans Mes statistiques ========
+  // stats[mois].lam = { idDuTrajet: minutes } : un trajet compte dès qu'il a une heure de retour
+  function lamopeTripMinutes(o){
+    if(!o || !/^\d{2}:\d{2}$/.test(o.heureDepart || '') || !/^\d{2}:\d{2}$/.test(o.heureRetour || '')) return null;
+    const [h1, m1] = o.heureDepart.split(':').map(Number), [h2, m2] = o.heureRetour.split(':').map(Number);
+    let d = (h2 * 60 + m2) - (h1 * 60 + m1);
+    if(d < 0) d += 1440;
+    return d;
+  }
+  function lamopeStatsMonth(o){
+    const k = opDateKey(o);
+    return k ? k.slice(0, 7) : periodDateKey(currentPeriodStart(new Date())).slice(0, 7);
+  }
+  function lamopeStatsRemove(o){
+    if(!o || !o.id) return;
+    const st = lsGet(statsKey()) || {};
+    let ch = false;
+    Object.keys(st).forEach(m => { if(st[m] && st[m].lam && (o.id in st[m].lam)){ delete st[m].lam[o.id]; ch = true; } });
+    if(ch) lsSet(statsKey(), st);
+  }
+  function lamopeStatsSync(o){
+    if(!o || o.categorieKey !== 'lamope') return;
+    const min = lamopeTripMinutes(o);
+    const st = lsGet(statsKey()) || {};
+    Object.keys(st).forEach(m => { if(st[m] && st[m].lam) delete st[m].lam[o.id]; });
+    if(min !== null){
+      const m = lamopeStatsMonth(o);
+      const e = st[m] || (st[m] = {});
+      (e.lam || (e.lam = {}))[o.id] = min;
+    }
+    lsSet(statsKey(), st);
+  }
+  function lamopeStatsBackfill(){
+    if(!PLAN_CHOICE) return;
+    const trips = operations.filter(o => o.categorieKey === 'lamope' && o.heureRetour);
+    if(!trips.length) return;
+    const st = lsGet(statsKey()) || {};
+    let ch = false;
+    trips.forEach(o => {
+      const min = lamopeTripMinutes(o); if(min === null) return;
+      const m = lamopeStatsMonth(o);
+      const known = Object.keys(st).some(mm => st[mm] && st[mm].lam && (o.id in st[mm].lam));
+      if(known) return;
+      const e = st[m] || (st[m] = {});
+      (e.lam || (e.lam = {}))[o.id] = min; ch = true;
+    });
+    if(ch) lsSet(statsKey(), st);
+  }
+  function lamopeMonthTotals(e){
+    const l = (e && e.lam) || {}, ids = Object.keys(l);
+    return {n: ids.length, min: ids.reduce((s, id) => s + l[id], 0)};
+  }
+  function lamopeStatsHtml(months, cur){
+    if(!lamopeEnabled()) return '';
+    const st = lsGet(statsKey()) || {};
+    const t = lamopeMonthTotals(st[cur]);
+    const avg = t.n ? fmtDur(t.min / t.n) : '–';
+    const big = 'font-size:22px;font-weight:800;color:var(--ink,inherit)';
+    const rows = months.slice().reverse().map(m => {
+      const x = lamopeMonthTotals(st[m]);
+      return `<div class="sh-row"><span>${MOIS_COURT[Number(m.slice(5)) - 1]}</span><span class="sh-val">${x.n ? x.n + (x.n > 1 ? ' trajets · ' : ' trajet · ') + fmtDur(x.min) : '–'}</span></div>`;
+    }).join('');
+    return `<div class="sh-sec">HEURE LAMOPE · ${monthLong(cur).toUpperCase()}</div><div class="sh-grp">
+        <div class="sh-row"><span>Trajets</span><span class="sh-val" style="${big}">${t.n}</span></div>
+        <div class="sh-row"><span>Temps total</span><span class="sh-val" style="${big}">${t.n ? fmtDur(t.min) : '–'}</span></div>
+        <div class="sh-row"><span>Durée moyenne d'un trajet</span><span class="sh-val">${avg}</span></div></div>
+      <div class="sh-sec">HEURE LAMOPE · 5 DERNIERS MOIS</div><div class="sh-grp">${rows}</div>
+      <div class="sh-foot">Un trajet est compté dès que tu notes son heure de retour.</div>`;
+  }
+
+  // ======== Navires ========
+  function naviresEnabled(){ return SET().navires !== false; }
+  function applyNaviresSetting(){ document.body.classList.toggle('navires-off', !naviresEnabled()); }
+  function naviresKey(){ return keyFor('bateauNavires'); }
+  function getNavires(){ const l = PLAN_CHOICE && lsGet(naviresKey()); return Array.isArray(l) ? l : []; }
+  function saveNavires(l){ lsSet(naviresKey(), l); }
+  function navireFind(name, list){
+    const n = String(name || '').trim().toLowerCase();
+    if(!n) return null;
+    return (list || getNavires()).find(x => x.nom.toLowerCase() === n) || null;
+  }
+  function navireDims(sh){
+    const a = sh.lon ? sh.lon : '', b = sh.lar ? sh.lar : '';
+    if(a && b) return a + ' × ' + b + ' m';
+    if(a) return 'long. ' + a + ' m';
+    if(b) return 'larg. ' + b + ' m';
+    return '';
+  }
+  function navireOpLabel(o){
+    if(o.categorieKey === 'mouvement') return [o.quaiDepart, o.quaiArrivee].filter(Boolean).join(' → ');
+    return o.quai || '';
+  }
+  function naviresRead(entry, cat, prevOp){
+    if(naviresEnabled()){
+      const v = $(cat + 'Navire').value.trim();
+      if(v) entry.navire = v;
+    } else if(prevOp && prevOp.navire){
+      entry.navire = prevOp.navire;
+      if(prevOp.navireId) entry.navireId = prevOp.navireId;
+    }
+  }
+  // relie l'opération à la fiche du navire (la crée si besoin) et range l'opération dans son historique
+  function naviresLink(entry){
+    if(!PLAN_CHOICE || !naviresEnabled() || !entry) return;
+    const list = getNavires();
+    list.forEach(s => { s.hist = (s.hist || []).filter(h => h.id !== entry.id); });
+    if(entry.navire && ['arrivee','depart','mouvement'].indexOf(entry.categorieKey) > -1){
+      let sh = navireFind(entry.navire, list);
+      if(!sh){
+        sh = {id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nom: entry.navire, lon: '', lar: '', rem: '', hist: []};
+        list.push(sh);
+      }
+      entry.navire = sh.nom; entry.navireId = sh.id;
+      sh.hist = sh.hist || [];
+      sh.hist.unshift({id: entry.id, d: opDateKey(entry), c: entry.categorieKey, q: navireOpLabel(entry), r: entry.remarque || ''});
+      sh.hist = sh.hist.slice(0, 300);
+      sh.u = Date.now();
+    } else { delete entry.navireId; }
+    saveNavires(list);
+  }
+  function naviresUnlink(id){
+    if(!PLAN_CHOICE) return;
+    const list = getNavires();
+    let ch = false;
+    list.forEach(s => { const n = (s.hist || []).length; s.hist = (s.hist || []).filter(h => h.id !== id); if(s.hist.length !== n) ch = true; });
+    if(ch) saveNavires(list);
+  }
+  function navireDelete(id){
+    saveNavires(getNavires().filter(s => s.id !== id));
+    operations.forEach(o => { if(o.navireId === id) delete o.navireId; });
+    persistOperations();
+    renderBoard(); renderHistory();
+  }
+  function navireInfoRefresh(cat){
+    const info = $(cat + 'NavireInfo'), inp = $(cat + 'Navire');
+    if(!info || !inp) return;
+    const v = inp.value.trim();
+    if(!v){ info.style.display = 'none'; info.textContent = ''; return; }
+    const sh = navireFind(v);
+    if(sh){
+      info.textContent = [navireDims(sh), sh.rem].filter(Boolean).join(' · ') || 'Navire connu, pas encore de dimensions';
+    } else {
+      info.textContent = 'Nouveau navire · la fiche sera créée à la validation';
+    }
+    info.style.display = 'block';
+  }
+  function setupNavireAutocomplete(cat){
+    const input = $(cat + 'Navire'), box = $(cat + 'NavireSuggestions'), rem = $(cat + 'Remarque');
+    if(!input || !box) return;
+    function fillRemark(sh){
+      if(!sh || !sh.rem || !rem) return;
+      const cur = rem.value.trim();
+      if(!cur) rem.value = sh.rem;
+      else if(cur.toLowerCase().indexOf(sh.rem.toLowerCase()) === -1) rem.value = cur + ' · ' + sh.rem;
+      rem.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    function render(){
+      if(!naviresEnabled()){ box.style.display = 'none'; return; }
+      const list = getNavires();
+      const val = input.value.trim();
+      let names;
+      if(!val) names = list.slice().sort((a, b) => (b.u || 0) - (a.u || 0)).slice(0, 8).map(s => s.nom);
+      else names = rankQuais(val, list.map(s => s.nom)).filter(n => {
+        const q = val.toLowerCase(), nn = n.toLowerCase();
+        return nn.indexOf(q) > -1 || levenshtein(q, nn) <= Math.max(2, Math.floor(q.length / 3));
+      });
+      if(!names.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
+      box.innerHTML = (!val ? '<div class="quai-suggestion-label">Récents</div>' : '') + names.map(n => {
+        const sh = navireFind(n, list), d = navireDims(sh);
+        return `<div class="quai-suggestion" data-value="${esc(n)}">${esc(n)}${d ? `<small>${esc(d)}</small>` : ''}</div>`;
+      }).join('');
+      box.style.display = 'block';
+    }
+    input.addEventListener('focus', render);
+    input.addEventListener('input', () => { render(); navireInfoRefresh(cat); });
+    input.addEventListener('blur', () => {
+      setTimeout(() => { box.style.display = 'none'; }, 150);
+      const sh = navireFind(input.value);
+      if(sh && !editingId){ fillRemark(sh); }
+      navireInfoRefresh(cat);
+    });
+    box.addEventListener('mousedown', e => {
+      const s = e.target.closest('.quai-suggestion');
+      if(!s || !s.dataset.value) return;
+      input.value = s.dataset.value;
+      box.style.display = 'none';
+      fillRemark(navireFind(input.value));
+      navireInfoRefresh(cat);
+      input.dispatchEvent(new Event('change', {bubbles:true}));
+      e.preventDefault();
+    });
+  }
+  ['arrivee', 'depart', 'mouvement'].forEach(setupNavireAutocomplete);
+
+  // -- pages du panneau Réglages --
+  function pageNavires(){
+    const q = ((sheetState.extra && sheetState.extra.q) || '').trim();
+    return `<div class="sh-grp"><div class="sh-search"><input type="text" id="navSearch" placeholder="Chercher un navire" autocomplete="off" value="${esc(q)}"></div></div>
+      <div class="sh-actions"><button type="button" data-act="navImp" class="sh-link">Importer</button><button type="button" data-act="navNew" class="sh-link">+ Ajouter un navire</button></div>
+      <div id="navList">${naviresListHtml(q)}</div>`;
+  }
+  function naviresListHtml(q){
+    const all = getNavires();
+    if(!all.length) return '<div class="sh-empty">Aucun navire pour l\'instant.<br>Ajoute-en un, ou tape un nom dans le champ Navire d\'une opération : la fiche se crée toute seule.</div>';
+    const s = String(q || '').trim().toLowerCase();
+    let list = all.slice().sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+    if(s) list = list.filter(x => x.nom.toLowerCase().indexOf(s) > -1);
+    if(!list.length) return '<div class="sh-empty">Aucun navire ne correspond</div>';
+    return `<div class="sh-grp">${list.map(x => {
+      const n = (x.hist || []).length;
+      return `<button type="button" class="sh-row" data-act="go" data-p="navire" data-k="${esc(x.id)}"><div class="sh-main"><div class="sh-b">${esc(x.nom)}</div><div class="sh-sub">${esc([navireDims(x), n ? n + (n > 1 ? ' opérations' : ' opération') : 'aucune opération'].filter(Boolean).join(' · '))}</div></div><span class="sh-val">›</span></button>`;
+    }).join('')}</div><div class="sh-foot">${all.length} navire${all.length > 1 ? 's' : ''}</div>`;
+  }
+  const NAV_CAT_NAMES = {arrivee:'Arrivée', depart:'Départ', mouvement:'Mouvement'};
+  function pageNavire(){
+    const sh = getNavires().find(x => x.id === (sheetState.extra && sheetState.extra.k));
+    if(!sh) return '<div class="sh-empty">Fiche introuvable</div>';
+    const hist = (sh.hist || []).slice().sort((a, b) => (b.d || '').localeCompare(a.d || ''));
+    const cnt = {arrivee:0, depart:0, mouvement:0};
+    hist.forEach(h => { if(cnt[h.c] !== undefined) cnt[h.c]++; });
+    const dayFmt = k => k ? new Date(k + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'short', day:'2-digit', month:'2-digit', year:'2-digit'}) : '';
+    const dimRow = (l, v) => `<div class="sh-row"><span>${l}</span><span class="sh-val">${v ? esc(v) + ' m' : '–'}</span></div>`;
+    const stats = hist.length ? `<div class="sh-sec">EN CHIFFRES</div><div class="sh-grp">
+        <div class="sh-row"><span>Opérations</span><span class="sh-val" style="font-size:20px;font-weight:800;color:var(--ink,inherit)">${hist.length}</span></div>
+        ${['arrivee', 'depart', 'mouvement'].filter(c => cnt[c]).map(c => `<div class="sh-row"><span>${NAV_CAT_NAMES[c]}s</span><span class="sh-val">${cnt[c]}</span></div>`).join('')}
+        ${hist[0] && hist[0].d ? `<div class="sh-row"><span>Dernière fois</span><span class="sh-val">${dayFmt(hist[0].d)}</span></div>` : ''}
+        ${hist[hist.length - 1] && hist[hist.length - 1].d && hist.length > 1 ? `<div class="sh-row"><span>Première fois</span><span class="sh-val">${dayFmt(hist[hist.length - 1].d)}</span></div>` : ''}</div>` : '';
+    const histHtml = hist.length ? `<div class="sh-sec">HISTORIQUE</div><div class="sh-grp">${hist.map(h => `<div class="sh-row nav-hist"><div class="sh-main"><div class="sh-b">${esc(NAV_CAT_NAMES[h.c] || 'Opération')}${h.q ? ' · ' + esc(h.q) : ''}</div>${h.r ? `<div class="sh-sub">${esc(h.r)}</div>` : ''}</div><span class="sh-val">${dayFmt(h.d)}</span></div>`).join('')}</div>` : '<div class="sh-empty">Pas encore d\'opération sur ce navire</div>';
+    return `<div class="sh-grp"><div class="sh-row"><span class="nav-name">${esc(sh.nom)}</span></div>
+        ${dimRow('Longueur', sh.lon)}${dimRow('Largeur', sh.lar)}
+        ${sh.rem ? `<div class="sh-row sh-col"><span class="sh-sub" style="margin:0">Remarque</span><span>${esc(sh.rem)}</span></div>` : ''}</div>
+      <div class="sh-actions"><button type="button" data-act="navDel" data-k="${esc(sh.id)}" class="sh-danger-link">Supprimer</button><button type="button" data-act="navEdit" data-k="${esc(sh.id)}" class="sh-link">Modifier</button></div>
+      ${stats}${histHtml}`;
+  }
+  function pageNavireEdit(){
+    const id = (sheetState.extra && sheetState.extra.k) || '';
+    const sh = id ? getNavires().find(x => x.id === id) : null;
+    const v = f => esc(sh && sh[f] ? sh[f] : '');
+    return `<div class="sh-grp">
+        <div class="sh-row sh-col"><span>Nom du navire</span><input type="text" id="navNom" value="${v('nom')}" placeholder="Ex. MSC Clara" autocomplete="off"></div>
+        <div class="sh-row sh-col"><span>Longueur (m)</span><input type="text" inputmode="decimal" id="navLon" value="${v('lon')}" placeholder="Optionnel" autocomplete="off"></div>
+        <div class="sh-row sh-col"><span>Largeur (m)</span><input type="text" inputmode="decimal" id="navLar" value="${v('lar')}" placeholder="Optionnel" autocomplete="off"></div>
+        <div class="sh-row sh-col"><span>Remarque</span><input type="text" id="navRem" value="${v('rem')}" placeholder="Optionnel · recopiée dans l'opération" autocomplete="off"></div></div>
+      <div class="sh-actions"><span></span><button type="button" data-act="navSave" class="sh-link" style="font-weight:800">Enregistrer</button></div>
+      <div class="sh-foot">${sh ? 'Les opérations déjà notées prennent le nouveau nom.' : 'La remarque est recopiée dans la remarque de l\'opération quand tu choisis ce navire.'}</div>`;
+  }
+  function navireSaveForm(){
+    const id = (sheetState.extra && sheetState.extra.k) || '';
+    const nom = $('navNom').value.trim();
+    const num = x => { const t = String(x || '').trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(t) ? t.replace('.', ',') : ''; };
+    if(!nom){ toastMsg('Donne un nom au navire'); return; }
+    const list = getNavires();
+    const dup = list.find(x => x.nom.toLowerCase() === nom.toLowerCase() && x.id !== id);
+    if(dup){ toastMsg('Ce navire existe déjà'); return; }
+    const lon = num($('navLon').value), lar = num($('navLar').value), rem = $('navRem').value.trim();
+    if(id){
+      const sh = list.find(x => x.id === id);
+      if(!sh) return;
+      const renamed = sh.nom !== nom;
+      Object.assign(sh, {nom, lon, lar, rem});
+      saveNavires(list);
+      if(renamed){ operations.forEach(o => { if(o.navireId === id) o.navire = nom; }); persistOperations(); renderBoard(); renderHistory(); }
+      toastMsg('Fiche enregistrée ✓');
+    } else {
+      list.push({id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nom, lon, lar, rem, hist: []});
+      saveNavires(list);
+      toastMsg('Navire ajouté ✓');
+    }
+    backSheet();
+  }
+  $('sheetBody').addEventListener('input', e => {
+    if(e.target.id !== 'navSearch' || !sheetState) return;
+    sheetState.extra.q = e.target.value;
+    $('navList').innerHTML = naviresListHtml(e.target.value);
+  });
+
+  // ======== import de navires (fichier ou texte) ========
+  // format : {"navires":[{"nom":"MSC Clara","lon":399.9,"lar":61,"rem":"..."}]}  ou une ligne par navire : Nom ; longueur ; largeur ; remarque
+  function navImportParse(text){
+    text = String(text || '').trim();
+    if(!text) return [];
+    const num = x => { const t = String(x == null ? '' : x).trim().replace(',', '.').replace(/\s*m$/i, ''); return /^\d+(\.\d+)?$/.test(t) ? t.replace('.', ',') : ''; };
+    let rows = [];
+    if(text[0] === '{' || text[0] === '['){
+      let j; try{ j = JSON.parse(text); }catch(e){ return null; }
+      const arr = Array.isArray(j) ? j : (j.navires || j.ships || []);
+      rows = arr.map(r => ({nom: String(r.nom || r.name || '').trim(), lon: num(r.lon != null ? r.lon : (r.longueur != null ? r.longueur : r.length)), lar: num(r.lar != null ? r.lar : (r.largeur != null ? r.largeur : r.beam)), rem: String(r.rem || r.remarque || '').trim()}));
+    } else {
+      rows = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+        const p = l.split(/\s*[;\t]\s*/);
+        return {nom: (p[0] || '').trim(), lon: num(p[1]), lar: num(p[2]), rem: (p.slice(3).join(' ; ') || '').trim()};
+      });
+    }
+    const seen = {};
+    return rows.filter(r => { const k = r.nom.toLowerCase(); if(!k || seen[k]) return false; seen[k] = 1; return true; });
+  }
+  function navImportSet(text){
+    const items = navImportParse(text);
+    if(items === null){ toastMsg('Fichier illisible'); return; }
+    if(!items.length){ toastMsg('Aucun navire trouvé'); return; }
+    const list = getNavires();
+    items.forEach(it => {
+      const sh = navireFind(it.nom, list);
+      if(!sh){ it.st = 'new'; return; }
+      const fill = [];
+      if(!sh.lon && it.lon) fill.push('longueur');
+      if(!sh.lar && it.lar) fill.push('largeur');
+      if(!sh.rem && it.rem) fill.push('remarque');
+      const diff = (sh.lon && it.lon && sh.lon !== it.lon) || (sh.lar && it.lar && sh.lar !== it.lar);
+      it.st = fill.length ? 'fill' : 'same'; it.fill = fill; it.diff = !!diff; it.id = sh.id;
+    });
+    sheetState.extra.items = items;
+    renderSheet();
+  }
+  function pageNavImport(){
+    const items = sheetState.extra && sheetState.extra.items;
+    if(!items){
+      return `<div class="sh-grp"><div class="sh-row sh-col"><span>Choisis le fichier préparé</span><input type="file" id="navImpFile" accept=".json,.txt,.csv,application/json,text/plain"></div></div>
+        <div class="sh-sec">OU COLLE LE TEXTE</div><div class="sh-grp"><div class="sh-row sh-col"><textarea id="navImpText" rows="6" placeholder="Colle ici le texte reçu" style="width:100%;font:inherit;font-size:14px;border:1px solid var(--border);border-radius:8px;padding:8px;background:transparent;color:inherit"></textarea></div></div>
+        <div class="sh-actions"><span></span><button type="button" data-act="navImpParse" class="sh-link">Voir ce qui sera importé</button></div>
+        <div class="sh-foot">Rien n'est enregistré avant ta validation.</div>`;
+    }
+    const nNew = items.filter(i => i.st === 'new').length, nFill = items.filter(i => i.st === 'fill').length, nSame = items.filter(i => i.st === 'same').length;
+    const label = {new:'Nouveau', fill:'Complété', same:'Déjà à jour'};
+    const rows = items.map(i => {
+      const sub = [navireDims({lon:i.lon, lar:i.lar}), i.rem].filter(Boolean).join(' · ');
+      const extra = i.st === 'fill' ? 'ajoute : ' + i.fill.join(', ') : (i.diff ? 'dimensions différentes de ta fiche, gardées' : '');
+      return `<div class="sh-row nav-hist"><div class="sh-main"><div class="sh-b">${esc(i.nom)}</div><div class="sh-sub">${esc([sub, extra].filter(Boolean).join(' · ') || 'sans dimensions')}</div></div><span class="sh-val">${label[i.st]}</span></div>`;
+    }).join('');
+    return `<div class="sh-sec">${items.length} NAVIRE${items.length > 1 ? 'S' : ''} DANS LE FICHIER</div><div class="sh-grp">
+        <div class="sh-row"><span>Nouveaux</span><span class="sh-val">${nNew}</span></div>
+        <div class="sh-row"><span>Complétés</span><span class="sh-val">${nFill}</span></div>
+        <div class="sh-row"><span>Déjà à jour</span><span class="sh-val">${nSame}</span></div></div>
+      <div class="sh-actions"><span></span><button type="button" data-act="navImpOk" class="sh-link" style="font-weight:800">Importer</button></div>
+      <div class="sh-grp">${rows}</div>
+      <div class="sh-foot">Les fiches existantes ne sont jamais écrasées.</div>`;
+  }
+  function navImportApply(){
+    const items = (sheetState.extra && sheetState.extra.items) || [];
+    const list = getNavires();
+    let added = 0, filled = 0;
+    items.forEach(it => {
+      if(it.st === 'new'){
+        if(navireFind(it.nom, list)) return;
+        list.push({id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nom: it.nom, lon: it.lon, lar: it.lar, rem: it.rem, hist: []});
+        added++;
+      } else if(it.st === 'fill'){
+        const sh = list.find(x => x.id === it.id); if(!sh) return;
+        if(!sh.lon && it.lon) sh.lon = it.lon;
+        if(!sh.lar && it.lar) sh.lar = it.lar;
+        if(!sh.rem && it.rem) sh.rem = it.rem;
+        filled++;
+      }
+    });
+    saveNavires(list);
+    toastMsg(added + ' ajouté' + (added > 1 ? 's' : '') + ' · ' + filled + ' complété' + (filled > 1 ? 's' : '') + ' ✓');
+    backSheet();
+  }
+  $('sheetBody').addEventListener('change', e => {
+    if(e.target.id !== 'navImpFile' || !sheetState) return;
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => navImportSet(r.result);
+    r.onerror = () => toastMsg('Fichier illisible');
+    r.readAsText(f);
+  });
   // -- détail d'un apprentissage --
   const LEARN_NAMES = {pb:'Pilote → La Bouille', pc:'Pilote → Caudebec', cb:'Caudebec → La Bouille'};
   function pageLearn(){
@@ -5141,7 +5562,7 @@
       <div class="sh-foot">La prévision grise prend la valeur du milieu. Seules tes vraies heures servent.</div>`;
   }
   const PAGES = {
-    stats:['Mes statistiques', pageStats], learn:['Détail de l\'apprentissage', pageLearn],
+    stats:['Mes statistiques', pageStats], navires:['Mes navires', pageNavires], navImport:['Importer des navires', pageNavImport], navire:['Navire', pageNavire], navireEdit:['Fiche du navire', pageNavireEdit], learn:['Détail de l\'apprentissage', pageLearn],
     tides:['Marées de la semaine', pageTides],
     notifs:['Notifications', pageNotifs], settings:['Réglages', pageSettings], pin:['Administration', pagePin],
     admin:['Administration', pageAdmin], health:['Santé de l\'appli', pageHealth], params:['Paramètres de l\'appli', pageParams],
@@ -5180,6 +5601,7 @@
         if(k === 'lamope'){ localStorage.setItem('bateauLamopeEnabled_' + PLAN_CHOICE, lamopeEnabled() ? '0' : '1'); toastMsg('Heure Lamope ' + (lamopeEnabled() ? 'activée' : 'désactivée')); setTimeout(() => location.reload(), 500); break; }
         s[k] = !s[k]; saveSET(s);
         if(k === 'anim') applyAnimSetting();
+        if(k === 'navires'){ applyNaviresSetting(); toastMsg('Navires ' + (naviresEnabled() ? 'activés' : 'désactivés')); }
         renderSheet(); break;
       }
       case 'seg': { const k = el.dataset.k; s[k] = k === 'remindMin' ? Number(el.dataset.v) : el.dataset.v; saveSET(s); if(k === 'night') applyAutoDarkMode(); renderSheet(); break; }
@@ -5219,6 +5641,17 @@
         if(isNaN(n)) break;
         st[m] = st[m] || {}; st[m].base = Math.min(n, 999);
         lsSet(statsKey(), st); renderSheet(); break;
+      }
+      case 'navNew': goSheet('navireEdit', {k:''}); break;
+      case 'navImp': goSheet('navImport', {items:null}); break;
+      case 'navImpParse': navImportSet($('navImpText').value); break;
+      case 'navImpOk': navImportApply(); break;
+      case 'navEdit': goSheet('navireEdit', {k: el.dataset.k}); break;
+      case 'navSave': navireSaveForm(); break;
+      case 'navDel': {
+        const sh = getNavires().find(x => x.id === el.dataset.k);
+        if(sh && confirm('Supprimer la fiche de ' + sh.nom + ' ? Les opérations déjà notées gardent son nom.')){ navireDelete(sh.id); toastMsg('Fiche supprimée'); sheetState.stack = sheetState.stack.filter(p => p !== 'navire'); sheetState.page = 'navires'; sheetState.extra = {}; renderSheet(); }
+        break;
       }
       case 'goErrors': goSheet('errors'); break;
       case 'askNotif': if('Notification' in window) Notification.requestPermission().then(() => renderSheet()); break;
@@ -5349,6 +5782,7 @@
   function initApp(){
     loadAll();
     applyAnimSetting();
+    applyNaviresSetting();
     if(SIM_ON){
       const b = document.createElement('div');
       b.id = 'simBanner';
@@ -5365,6 +5799,7 @@
     $('tideCard').innerHTML = '<div class="tide-skel"><div></div><div></div><div></div></div>';
     setTimeout(renderTide, 30);
     setInterval(renderTide, 60000);
+    try{ lamopeStatsBackfill(); }catch(err){}
     $('appVersion').textContent = `Bateau Rouen · version ${APP_VERSION} · ${APP_DATE}`;
     updateOnlineBadge();
     updateNotifBadge();
