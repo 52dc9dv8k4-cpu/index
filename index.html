@@ -84,6 +84,36 @@
   .quai-suggestion:first-child{border-top:none;}
   .quai-suggestion-label + .quai-suggestion{border-top:none;}
   .quai-suggestion:active{background:var(--chip-bg);}
+
+  /* saisie rapide (arrivée) — numéro 7 */
+  #qkArrivee{display:none;}
+  body.qk-on #qkArrivee{display:block;}
+  body.qk-on #form-arrivee > :not(#qkArrivee){display:none !important;}
+  .qk-sec{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;}
+  .qk-sec.act{border-color:var(--brass);box-shadow:0 0 0 2px rgba(176,138,62,.25);}
+  .qk-sh{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 16px;background:none;border:0;color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;font-family:inherit;}
+  .qk-sh b{font-size:18px;color:var(--navy-ink);text-transform:none;letter-spacing:0;font-weight:800;max-width:65%;text-align:right;}
+  .qk-sh b.e{color:var(--muted-2);font-weight:600;}
+  .qk-body{display:none;padding:0 12px 14px;}
+  .qk-sec.act .qk-body{display:block;}
+  .qk-grid{display:grid;gap:8px;}
+  .qk-grid.g3{grid-template-columns:repeat(3,1fr);}.qk-grid.g4{grid-template-columns:repeat(4,1fr);}.qk-grid.g5{grid-template-columns:repeat(5,1fr);}.qk-grid.g6{grid-template-columns:repeat(6,1fr);}.qk-grid.g2{grid-template-columns:1fr 1fr;}
+  .qk-t{min-height:54px;border-radius:12px;border:1px solid var(--border);background:var(--chip-bg);color:var(--navy-ink);font-size:18px;font-weight:700;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:4px;}
+  .qk-t:active{transform:scale(.96);}
+  .qk-t.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .qk-t.p-S{color:var(--ps-tx);border-color:var(--ps-bd);}.qk-t.p-D{color:var(--pd-tx);border-color:var(--pd-bd);}.qk-t.p-SD{color:var(--pg-tx);border-color:var(--pg-bd);}
+  .qk-t.on.p-S{background:var(--ps-tx);color:#fff;}.qk-t.on.p-D{background:var(--pd-tx);color:#fff;}.qk-t.on.p-SD{background:var(--pg-tx);color:#fff;}
+  .qk-cells{display:grid;gap:8px;padding:12px;grid-template-columns:repeat(var(--n,3),1fr);}
+  .qk-c{border:1px solid var(--border);background:var(--chip-bg);color:var(--navy-ink);border-radius:12px;padding:10px 2px;text-align:center;font-family:inherit;}
+  .qk-c small{display:block;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+  .qk-c b{display:block;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums;}
+  .qk-c b.e{color:var(--muted-2);font-weight:600;}
+  .qk-c.cur{border-color:var(--brass);box-shadow:0 0 0 2px rgba(176,138,62,.3);}
+  .qk-disp{text-align:center;font-size:42px;font-weight:800;padding:2px 0 8px;font-variant-numeric:tabular-nums;color:var(--navy-ink);}
+  .qk-disp span{color:var(--muted-2);}
+  .qk-hint{text-align:center;font-size:12px;color:var(--muted);margin-bottom:10px;}
+  .qk-lbl{font-size:11px;color:var(--muted);margin:12px 2px 6px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+  #qkPad .qk-t{font-size:24px;}
   .quai-suggestion small{color:var(--muted);font-size:12px;margin-left:6px;}
   .navire-info{display:none;font-size:12px;color:var(--muted);margin-top:5px;}
   body.navires-off .navire-field{display:none;}
@@ -543,6 +573,13 @@
     <div id="categoryHint">Choisis une catégorie ci-dessus pour commencer.</div>
 
     <div id="form-arrivee" style="display:none;">
+      <div id="qkArrivee">
+        <div class="qk-sec act" data-s="quai"><button type="button" class="qk-sh"><span>Quai</span><b id="qkVquai" class="e">Choisir</b></button><div class="qk-body" id="qkSlotQuai"></div></div>
+        <div class="qk-sec" data-s="time"><div class="qk-cells" id="qkCells"></div><div class="qk-body"><div class="qk-disp" id="qkDisp"></div><div class="qk-hint" id="qkHint">Tape 13 pour 13:00, ou 1330</div><div class="qk-grid g4" id="qkMins"></div><div class="qk-grid g3" id="qkPad"></div></div></div>
+        <div class="qk-sec" data-s="eq"><button type="button" class="qk-sh"><span>Équipe à terre</span><b id="qkVeq" class="e">Aucune</b></button><div class="qk-body"><div class="qk-grid g6" id="qkEq"></div></div></div>
+        <div class="qk-sec" data-s="ve"><button type="button" class="qk-sh"><span>Vedette</span><b id="qkVve" class="e">Aucune</b></button><div class="qk-body"><div class="qk-grid g6" id="qkVe"></div></div></div>
+        <div class="qk-sec" data-s="more"><button type="button" class="qk-sh"><span>Plus</span><b id="qkVmore" class="e">AP · AR · AL · navire…</b></button><div class="qk-body"><div id="qkOpts"></div><div id="qkSlotMore"></div></div></div>
+      </div>
       <div class="field" id="arriveeQuaiField">
         <label>Quai</label>
         <input type="text" id="arriveeQuai" placeholder="Tape ou choisis un quai" autocomplete="off">
@@ -1454,6 +1491,7 @@
     $('addBar').style.display = '';
     if(!opts.preserveFields) clearFormFields(key);
     renderRosterSuggestions();
+    try{ qkSelect(key); }catch(err){ console.error('qk', err); }
   }
 
   // -- quais dépendants du secteur --
@@ -1563,6 +1601,7 @@
   }
   const NEXT_AFTER_QUAI = {arriveeQuai:'arriveeHeurePilote', departQuai:'departHeure', mouvementQuaiDepart:'#mouvementQuaiArrivee', mouvementQuaiArrivee:'mouvementHeure'};
   function focusAfterQuai(inputId){
+    if(inputId === 'arriveeQuai' && document.body.classList.contains('qk-on')){ qkAfterQuai(); return; }
     const next = NEXT_AFTER_QUAI[inputId];
     if(!next) return;
     const el = next[0] === '#' ? $(next.slice(1)) : document.querySelector(`.time-text[data-target="${next}"]`);
@@ -4459,10 +4498,13 @@
 
   // -- démarrage : choix du planning (isolation totale des données par num\u00e9ro) --
   // ======== version, accueil d'un nouveau collègue, aide ========
-  const APP_VERSION = '3.17';
+  const APP_VERSION = '3.18';
   const APP_DATE = '15/12/2026';
   // Quoi de neuf : une entrée par version, la plus récente en premier
   const WHATS_NEW = [
+    {v:'3.18', d:'16/12/2026', items:[
+        'Arrivées : une nouvelle saisie rapide en grosses cases (quai, heures pilote, Caudebec et La Bouille avec un pavé, équipe, vedette, puis Plus). Elle est en test sur le numéro 7, les autres numéros gardent le formulaire habituel'
+    ]},
     {v:'3.17', d:'15/12/2026', items:[
         'Navires : un bouton « Importer des navires » dans Mes navires. Tu choisis un fichier (ou tu colles le texte), l\'appli montre ce qui sera ajouté ou complété, et tu valides',
         'Les navires déjà connus ne sont jamais écrasés : l\'import ne remplit que les dimensions et la remarque qui manquent'
@@ -5537,6 +5579,140 @@
     r.onerror = () => toastMsg('Fichier illisible');
     r.readAsText(f);
   });
+
+  // ======== saisie rapide des arrivées (numéro 7) ========
+  const QK = {cur:null, t:'', min:null, ok:false, mounted:false, orig:[]};
+  function qkOn(){ return PLAN_CHOICE === '7'; }
+  function qkMove(el, slot){
+    if(!el || el.dataset.qkMoved) return;
+    QK.orig.push({el, p:el.parentNode, n:el.nextSibling}); el.dataset.qkMoved = '1'; slot.appendChild(el);
+  }
+  function qkMount(){
+    if(QK.mounted) return; QK.mounted = true;
+    qkMove($('arriveeQuaiField'), $('qkSlotQuai'));
+    qkMove($('arriveeNavireField'), $('qkSlotMore'));
+    qkMove($('arriveeRemarque').closest('.field'), $('qkSlotMore'));
+  }
+  function qkUnmount(){
+    QK.orig.slice().reverse().forEach(o => { o.p.insertBefore(o.el, o.n); delete o.el.dataset.qkMoved; });
+    QK.orig = []; QK.mounted = false;
+  }
+  function qkSelect(key){
+    const on = key === 'arrivee' && qkOn();
+    document.body.classList.toggle('qk-on', on);
+    if(on){
+      qkMount(); QK.t = ''; QK.min = null; QK.ok = false; QK.cur = qkCells()[0].k;
+      qkRefresh(); qkOpen('quai'); setTimeout(qkRefresh, 0);
+    } else if(QK.mounted && !qkOn()) qkUnmount();
+  }
+  function qkOpen(s){
+    document.querySelectorAll('#qkArrivee .qk-sec').forEach(e => e.classList.toggle('act', e.dataset.s === s));
+    const a = document.querySelector('#qkArrivee .qk-sec.act');
+    if(a) setTimeout(() => a.scrollIntoView({block:'start', behavior:'smooth'}), 30);
+    if(s === 'quai' && !editingId) setTimeout(() => { try{ $('arriveeQuai').focus({preventScroll:true}); }catch(e){} }, 60);
+  }
+  function qkCells(){
+    const c = [{k:'arriveeHeurePilote', l:'Pilote'}];
+    if($('arriveeCaudebecField').style.display !== 'none') c.push({k:'arriveeHeureCaudebec', l:'Caudebec'});
+    if($('arriveeLamaneurField').style.display !== 'none') c.push({k:'arriveeHeureLamaneur', l:'Lamaneur'});
+    else if($('arriveeBouilleField').style.display !== 'none') c.push({k:'arriveeHeureBouille', l:'La Bouille'});
+    return c;
+  }
+  function qkTv(){
+    const d = QK.t;
+    if(d.length === 2) return d + ':' + (QK.min || '00');
+    if(d.length === 3) return '0' + d[0] + ':' + d.slice(1);
+    if(d.length === 4) return d.slice(0, 2) + ':' + d.slice(2);
+    if(d.length === 1 && QK.ok) return '0' + d + ':' + (QK.min || '00');
+    return '';
+  }
+  function qkSetTime(k, v){
+    setTimeSelectValue(k, v);
+    const vis = document.querySelector(`.time-text[data-target="${k}"]`);
+    if(vis) vis.dispatchEvent(new Event('timechange', {bubbles:true}));
+    updateAddSummary();
+  }
+  function qkCommit(){
+    const v = qkTv(); if(!v) return;
+    qkSetTime(QK.cur, v);
+    QK.t = ''; QK.min = null; QK.ok = false;
+    const cells = qkCells(), i = cells.findIndex(c => c.k === QK.cur), nx = cells[i + 1];
+    if(nx){ QK.cur = nx.k; qkRefresh(); qkOpen('time'); } else { qkRefresh(); qkOpen('eq'); }
+  }
+  function qkAfterQuai(){
+    try{ $('arriveeQuai').blur(); }catch(e){}
+    QK.cur = qkCells()[0].k; QK.t = ''; QK.min = null; QK.ok = false;
+    qkRefresh(); qkOpen('time');
+  }
+  function qkRefresh(){
+    if(!document.body.classList.contains('qk-on')) return;
+    const typing = QK.t.length === 2 || QK.ok, cells = qkCells();
+    if(!cells.some(c => c.k === QK.cur)) QK.cur = cells[0].k;
+    $('qkCells').style.setProperty('--n', cells.length);
+    $('qkCells').innerHTML = cells.map(c => {
+      const v = (QK.cur === c.k && QK.t) ? (qkTv() || QK.t) : ($(c.k).value || '');
+      return `<button type="button" class="qk-c${QK.cur === c.k ? ' cur' : ''}" data-qk-tc="${c.k}"><small>${c.l}</small><b class="${v ? '' : 'e'}">${v || '––:––'}</b></button>`;
+    }).join('');
+    $('qkDisp').innerHTML = qkTv() || (QK.t ? QK.t + '<span>–</span>' : '<span>––:––</span>');
+    $('qkPad').style.display = typing ? 'none' : 'grid'; $('qkHint').style.display = typing ? 'none' : 'block';
+    $('qkMins').style.display = typing ? 'grid' : 'none';
+    $('qkPad').innerHTML = [1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k => `<button type="button" class="qk-t" data-qk-d="${k}">${k}</button>`).join('');
+    $('qkMins').innerHTML = ['00','15','30','45'].map(m => `<button type="button" class="qk-t" style="min-height:64px" data-qk-m="${m}">:${m}</button>`).join('');
+    const nums = prefix => Array.from({length:17}, (_, i) => i + 1).map(n => `<button type="button" class="qk-t${posteClassOf(n)}${chipData[prefix].includes(String(n)) ? ' on' : ''}" data-qk-p="${prefix}" data-qk-n="${n}">${n}</button>`).join('');
+    $('qkEq').innerHTML = nums('arriveeEquipe'); $('qkVe').innerHTML = nums('arriveeVedette');
+    const tl = (prefix) => chipData[prefix].join(' · ');
+    const setV = (id, v, e) => { $(id).textContent = v || e; $(id).classList.toggle('e', !v); };
+    setV('qkVquai', $('arriveeQuai').value.trim(), 'Choisir'); setV('qkVeq', tl('arriveeEquipe'), 'Aucune'); setV('qkVve', tl('arriveeVedette'), 'Aucune');
+    const ap = $('arriveeApCheck').checked, ar = $('arriveeAr').checked, al = $('arriveeAl').checked, ev = $('arriveeEvitage').value, nv = $('arriveeNavire').value.trim();
+    const apn = $('arriveeApValue').value;
+    $('qkOpts').innerHTML = `<div class="qk-grid g3"><button type="button" class="qk-t${ap ? ' on' : ''}" data-qk-o="ap">AP</button><button type="button" class="qk-t${ar ? ' on' : ''}" data-qk-o="ar">AR</button><button type="button" class="qk-t${al ? ' on' : ''}" data-qk-o="al">AL</button></div>`
+      + (ap ? `<div class="qk-lbl">Nombre d’AP à mettre</div><div class="qk-grid g5">${[0,1,2,3,4].map(n => `<button type="button" class="qk-t${String(n) === apn ? ' on' : ''}" data-qk-o="apn" data-v="${n}">${n}</button>`).join('')}</div>` : '')
+      + `<div class="qk-lbl">Évitage</div><div class="qk-grid g4">${Array.from($('arriveeEvitage').options).map(o => `<button type="button" class="qk-t${ev === o.value ? ' on' : ''}" style="font-size:14px" data-qk-o="ev" data-v="${o.value}">${o.textContent}</button>`).join('')}</div>`;
+    const bits = []; if(ap) bits.push('AP +' + apn); if(ar) bits.push('AR'); if(al) bits.push('AL'); if(ev) bits.push(ev); if(nv) bits.push(nv);
+    setV('qkVmore', bits.join(' · '), 'AP · AR · AL · navire…');
+  }
+  function qkFire(el){ el.dispatchEvent(new Event('change', {bubbles:true})); el.dispatchEvent(new Event('input', {bubbles:true})); }
+  $('qkArrivee').addEventListener('click', e => {
+    const sh = e.target.closest('.qk-sh');
+    if(sh){ qkOpen(sh.parentElement.dataset.s); return; }
+    const tc = e.target.closest('[data-qk-tc]');
+    if(tc){ QK.cur = tc.dataset.qkTc; QK.t = ''; QK.min = null; QK.ok = false; qkRefresh(); qkOpen('time'); return; }
+    const d = e.target.closest('[data-qk-d]');
+    if(d){
+      const k = d.dataset.qkD;
+      if(k === '⌫'){ if(QK.t) QK.t = QK.t.slice(0, -1); else qkSetTime(QK.cur, ''); QK.ok = false; QK.min = null; qkRefresh(); return; }
+      if(k === 'OK'){ if(QK.t.length === 1){ QK.ok = true; qkRefresh(); } else if(QK.t.length === 3) qkCommit(); return; }
+      if(QK.t.length < 4){ QK.t += k; QK.min = null; QK.ok = false; }
+      qkRefresh(); if(QK.t.length === 4) qkCommit(); return;
+    }
+    const m = e.target.closest('[data-qk-m]');
+    if(m){ QK.min = m.dataset.qkM; qkCommit(); return; }
+    const n = e.target.closest('[data-qk-n]');
+    if(n){
+      const arr = chipData[n.dataset.qkP], v = n.dataset.qkN, i = arr.indexOf(v);
+      if(i < 0) arr.push(v); else arr.splice(i, 1);
+      renderChipList(n.dataset.qkP); updateAddSummary(); qkRefresh(); return;
+    }
+    const o = e.target.closest('[data-qk-o]');
+    if(o){
+      const t = o.dataset.qkO;
+      if(t === 'ap'){ const c = $('arriveeApCheck'); c.checked = !c.checked; qkFire(c); }
+      else if(t === 'ar'){ const c = $('arriveeAr'); c.checked = !c.checked; qkFire(c); }
+      else if(t === 'al'){ const c = $('arriveeAl'); c.checked = !c.checked; qkFire(c); }
+      else if(t === 'apn'){ const s = $('arriveeApValue'); s.value = o.dataset.v; qkFire(s); }
+      else if(t === 'ev'){ const s = $('arriveeEvitage'); s.value = o.dataset.v; qkFire(s); }
+      updateAddSummary(); qkRefresh();
+    }
+  });
+  $('arriveeQuai').addEventListener('keydown', e => {
+    if(e.key !== 'Enter' || !document.body.classList.contains('qk-on')) return;
+    e.preventDefault();
+    const first = document.querySelector('#arriveeQuaiSuggestions .quai-suggestion[data-value]');
+    if(first){ $('arriveeQuai').value = first.dataset.value; qkFire($('arriveeQuai')); }
+    $('arriveeQuaiSuggestions').style.display = 'none';
+    qkAfterQuai();
+  });
+  ['arriveeNavire','arriveeRemarque','arriveeQuai'].forEach(id => $(id).addEventListener('input', () => { if(document.body.classList.contains('qk-on')) qkRefresh(); }));
   // -- détail d'un apprentissage --
   const LEARN_NAMES = {pb:'Pilote → La Bouille', pc:'Pilote → Caudebec', cb:'Caudebec → La Bouille'};
   function pageLearn(){
